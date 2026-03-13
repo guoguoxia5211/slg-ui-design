@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLG 游戏 UI 设计展示 v1.0.0</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        /* ========== 顶部资源栏 ========== */
+        #topBar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+            border-bottom: 2px solid #c9a227;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+        
+        .resource {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(201,162,39,0.3);
+            min-width: 120px;
+        }
+        
+        .res-icon { font-size: 24px; }
+        .res-info { display: flex; flex-direction: column; }
+        .res-label { font-size: 10px; color: #888; }
+        .res-value { font-size: 16px; font-weight: bold; color: #c9a227; }
+        
+        /* ========== 左侧功能栏 ========== */
+        #leftPanel {
+            position: absolute;
+            left: 0;
+            top: 70px;
+            bottom: 80px;
+            width: 70px;
+            background: linear-gradient(90deg, rgba(0,0,0,0.85), rgba(0,0,0,0.75));
+            border-right: 2px solid #c9a227;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 0;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .func-btn {
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, #2a2a4e, #1a1a2e);
+            border: 2px solid #c9a227;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .func-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #3a3a5e, #2a2a4e);
+            box-shadow: 0 0 15px rgba(201,162,39,0.5);
+        }
+        
+        .func-icon { font-size: 24px; }
+        .func-label { font-size: 9px; color: #c9a227; margin-top: 2px; }
+        
+        /* ========== 右侧信息栏 ========== */
+        #rightPanel {
+            position: absolute;
+            right: 0;
+            top: 70px;
+            bottom: 80px;
+            width: 200px;
+            background: linear-gradient(270deg, rgba(0,0,0,0.85), rgba(0,0,0,0.75));
+            border-left: 2px solid #c9a227;
+            padding: 15px;
+            z-index: 100;
+        }
+        
+        .info-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #c9a227;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .info-title {
+            font-size: 12px;
+            color: #c9a227;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(201,162,39,0.3);
+            padding-bottom: 5px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            margin: 5px 0;
+            color: #ccc;
+        }
+        
+        .bar-container {
+            width: 100%;
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        /* ========== 中央城堡区域 ========== */
+        #castleArea {
+            position: absolute;
+            left: 80px;
+            right: 210px;
+            top: 70px;
+            bottom: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #castle {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #2a2a4e, #1a1a2e);
+            border: 4px solid #c9a227;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(201,162,39,0.3);
+            position: relative;
+        }
+        
+        #castle::before {
+            content: '🏰';
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+        
+        .castle-name {
+            font-size: 24px;
+            color: #c9a227;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .castle-level {
+            font-size: 14px;
+            color: #888;
+        }
+        
+        /* ========== 底部操作栏 ========== */
+        #bottomBar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.95), rgba(0,0,0,0.85));
+            border-top: 2px solid #c9a227;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 0 20px;
+            z-index: 100;
+        }
+        
+        .action-btn {
+            min-width: 100px;
+            height: 50px;
+            background: linear-gradient(180deg, #4a4, #2a2);
+            border: 2px solid #6c6;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(76,175,80,0.4);
+        }
+        
+        .action-btn.military {
+            background: linear-gradient(180deg, #a44, #822);
+            border-color: #c66;
+        }
+        
+        .action-btn.research {
+            background: linear-gradient(180deg, #44a, #228);
+            border-color: #66c;
+        }
+        
+        .action-btn.shop {
+            background: linear-gradient(180deg, #aa4, #882);
+            border-color: #cc6;
+        }
+        
+        .action-icon { font-size: 20px; margin-bottom: 3px; }
+        .action-label { font-size: 11px; color: #fff; }
+        
+        /* ========== 弹窗样式 ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #2a2a4e, #1a1a2e);
+            border: 3px solid #c9a227;
+            border-radius: 15px;
+            padding: 30px;
+            min-width: 400px;
+            max-width: 600px;
+            box-shadow: 0 0 50px rgba(201,162,39,0.5);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            color: #c9a227;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            color: #888;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover { color: #fff; }
+        
+        /* ========== 提示框 ========== */
+        #toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            border: 2px solid #c9a227;
+            border-radius: 10px;
+            padding: 15px 30px;
+            color: #fff;
+            z-index: 2000;
+            display: none;
+            box-shadow: 0 4px 20px rgba(201,162,39,0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部资源栏 -->
+    <div id="topBar">
+        <div class="resource">
+            <div class="res-icon">🌾</div>
+            <div class="res-info">
+                <div class="res-label">粮食</div>
+                <div class="res-value">12,450</div>
+            </div>
+        </div>
+        <div class="resource">
+            <div class="res-icon">🪵</div>
+            <div class="res-info">
+                <div class="res-label">木材</div>
+                <div class="res-value">8,320</div>
+            </div>
+        </div>
+        <div class="resource">
+            <div class="res-icon">⛏️</div>
+            <div class="res-info">
+                <div class="res-label">铁矿</div>
+                <div class="res-value">5,670</div>
+            </div>
+        </div>
+        <div class="resource">
+            <div class="res-icon">💎</div>
+            <div class="res-info">
+                <div class="res-label">宝石</div>
+                <div class="res-value">1,230</div>
+            </div>
+        </div>
+        <div class="resource">
+            <div class="res-icon">👑</div>
+            <div class="res-info">
+                <div class="res-label">金币</div>
+                <div class="res-value">45,890</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 左侧功能栏 -->
+    <div id="leftPanel">
+        <div class="func-btn" onclick="showToast('📜 任务系统')">
+            <div class="func-icon">📜</div>
+            <div class="func-label">任务</div>
+        </div>
+        <div class="func-btn" onclick="showToast('🎁 每日奖励')">
+            <div class="func-icon">🎁</div>
+            <div class="func-label">奖励</div>
+        </div>
+        <div class="func-btn" onclick="showToast('📧 邮件')">
+            <div class="func-icon">📧</div>
+            <div class="func-label">邮件</div>
+        </div>
+        <div class="func-btn" onclick="showToast('👥 联盟')">
+            <div class="func-icon">👥</div>
+            <div class="func-label">联盟</div>
+        </div>
+        <div class="func-btn" onclick="showToast('⚙️ 设置')">
+            <div class="func-icon">⚙️</div>
+            <div class="func-label">设置</div>
+        </div>
+    </div>
+    
+    <!-- 右侧信息栏 -->
+    <div id="rightPanel">
+        <div class="info-card">
+            <div class="info-title">🏰 城堡信息</div>
+            <div class="info-row">
+                <span>等级</span>
+                <span style="color: #c9a227;">12</span>
+            </div>
+            <div class="info-row">
+                <span>战力</span>
+                <span style="color: #f44;">45,678</span>
+            </div>
+            <div class="bar-container">
+                <div class="bar-fill" style="width: 75%;"></div>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-title">⚔️ 军队</div>
+            <div class="info-row">
+                <span>步兵</span>
+                <span>1,234</span>
+            </div>
+            <div class="info-row">
+                <span>骑兵</span>
+                <span>567</span>
+            </div>
+            <div class="info-row">
+                <span>弓兵</span>
+                <span>890</span>
+            </div>
+            <div class="info-row">
+                <span>车兵</span>
+                <span>123</span>
+            </div>
+        </div>
+        
+        <div class="info-card">
+            <div class="info-title">🛡️ 防御</div>
+            <div class="info-row">
+                <span>城墙</span>
+                <span style="color: #4af;">Lv.10</span>
+            </div>
+            <div class="info-row">
+                <span>箭塔</span>
+                <span style="color: #4af;">Lv.8</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 中央城堡区域 -->
+    <div id="castleArea">
+        <div id="castle">
+            <div class="castle-name">王者城堡</div>
+            <div class="castle-level">等级 12 • 战斗力 45,678</div>
+        </div>
+    </div>
+    
+    <!-- 底部操作栏 -->
+    <div id="bottomBar">
+        <div class="action-btn military" onclick="showToast('⚔️ 军队管理')">
+            <div class="action-icon">⚔️</div>
+            <div class="action-label">军队</div>
+        </div>
+        <div class="action-btn" onclick="showToast('🏗️ 建筑升级')">
+            <div class="action-icon">🏗️</div>
+            <div class="action-label">建筑</div>
+        </div>
+        <div class="action-btn research" onclick="showToast('🔬 科技研究')">
+            <div class="action-icon">🔬</div>
+            <div class="action-label">科技</div>
+        </div>
+        <div class="action-btn shop" onclick="showToast('🏪 商店')">
+            <div class="action-icon">🏪</div>
+            <div class="action-label">商店</div>
+        </div>
+        <div class="action-btn" onclick="showToast('🗺️ 世界地图')">
+            <div class="action-icon">🗺️</div>
+            <div class="action-label">世界</div>
+        </div>
+    </div>
+    
+    <!-- 弹窗示例 -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">✕</div>
+            <div class="modal-title">🏰 城堡升级</div>
+            <p style="color: #ccc; line-height: 1.6; margin: 20px 0;">
+                升级城堡到等级 13<br><br>
+                需要资源：<br>
+                🌾 粮食：50,000<br>
+                🪵 木材：30,000<br>
+                ⛏️ 铁矿：20,000<br><br>
+                升级时间：2 小时 30 分钟
+            </p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="action-btn military" style="border: none; cursor: pointer;">
+                    <div class="action-label">取消</div>
+                </button>
+                <button class="action-btn" style="border: none; cursor: pointer;">
+                    <div class="action-label">升级</div>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 提示框 -->
+    <div id="toast"></div>
+
+    <script>
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+        
+        function showModal() {
+            document.getElementById('modal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+        // 点击城堡显示升级弹窗
+        document.getElementById('castle').addEventListener('click', showModal);
+        
+        console.log('🎨 SLG 游戏 UI 设计展示已加载');
+    </script>
+</body>
+</html>
